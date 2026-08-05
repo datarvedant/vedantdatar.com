@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vedant Datar — Coming Soon</title>
+<title>Vedant Datar</title>
 <style>
   :root {
     --bg: #05070d;
@@ -20,11 +20,10 @@
   html, body {
     margin: 0;
     padding: 0;
-    height: 100%;
+    min-height: 100%;
     background: radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg) 70%);
     color: var(--text);
     font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
-    overflow: hidden;
   }
 
   canvas#field {
@@ -33,10 +32,10 @@
     width: 100%;
     height: 100%;
     z-index: 0;
-    opacity: 0.55;
+    opacity: 0.45;
   }
 
-  .wrap {
+  .hero {
     position: relative;
     z-index: 2;
     min-height: 100vh;
@@ -71,7 +70,7 @@
     animation: fadeUp 1s 0.15s ease both;
   }
 
-  h1 em {
+  h1 em, h2 em {
     font-style: italic;
     background: linear-gradient(90deg, var(--cyan), var(--violet));
     -webkit-background-clip: text;
@@ -130,26 +129,49 @@
     animation: blink 1s steps(1) infinite;
   }
 
-  .footer {
-    margin-top: 40px;
-    display: flex;
-    gap: 22px;
-    font-size: 12px;
+  .scroll-cue {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--dim);
-    letter-spacing: 0.04em;
-    animation: fadeUp 1s 0.6s ease both;
+    animation: fadeUp 1s 0.75s ease both, bob 2.2s ease-in-out infinite;
   }
 
-  .footer a {
-    color: var(--dim);
-    text-decoration: none;
-    border-bottom: 1px dotted var(--line);
-    padding-bottom: 2px;
-    transition: color 0.2s, border-color 0.2s;
+  .about {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 24px 120px;
   }
-  .footer a:hover {
-    color: var(--cyan);
-    border-color: var(--cyan);
+
+  h2 {
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    font-weight: 400;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    line-height: 1.15;
+    margin: 0 0 32px;
+    letter-spacing: -0.01em;
+  }
+
+  .about p {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--text);
+    margin: 0 0 22px;
+  }
+
+  .about p.dim { color: var(--dim); }
+
+  .sig {
+    margin-top: 56px;
+    font-size: 13px;
+    color: var(--dim);
+    letter-spacing: 0.04em;
   }
 
   @keyframes fadeUp {
@@ -164,6 +186,10 @@
     0%, 49% { opacity: 1; }
     50%, 100% { opacity: 0; }
   }
+  @keyframes bob {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 6px); }
+  }
 
   @media (prefers-color-scheme: light) {
     html, body { background: radial-gradient(ellipse at 50% 0%, #eef2fb, #f7f9fd 70%); color: #10131f; }
@@ -176,7 +202,7 @@
 
 <canvas id="field"></canvas>
 
-<div class="wrap">
+<section class="hero">
   <div class="badge">status: in development</div>
 
   <h1>Something is<br><em>compiling.</em></h1>
@@ -194,10 +220,25 @@
     <div class="line"><span class="ok">✓</span> drafting articles<span class="val">.....</span> in progress</div>
     <div class="line cursor-line">$ deploy --when-ready<span class="cursor"></span></div>
   </div>
-</div>
+
+  <div class="scroll-cue">↓ scroll</div>
+</section>
+
+<section class="about">
+  <h2>Hi, I'm <em>Vedant.</em></h2>
+
+  <p>I'm a high schooler who likes taking things apart to see how they work — code, ideas, systems, minds. This site is where that curiosity lives out loud.</p>
+
+  <p>Right now that curiosity centers on computation and cognition: how machines process information, how brains do too, and where those two stories rhyme and where they don't. I'm building a blog, <em>Decoding Intelligence</em>, to learn this stuff in public — writing down what I'm learning as I learn it, mistakes and all. The first real post goes deeper into what computation and cognition actually means, and why it's the thing I keep coming back to.</p>
+
+  <p>Alongside that, I build things — open source, all of it. Right now that's a camera that watches birds in my backyard and a tool for turning rough ideas into drafts, with more on the way. Each project will eventually get its own space here to show the real process — photos, what broke, what changed, what's next — not just a finished result.</p>
+
+  <p class="dim">None of this has a finish line. The blog keeps going, the projects keep changing, and I'll keep adding both as I go.</p>
+
+  <p class="sig">— Vedant</p>
+</section>
 
 <script>
-  // Faint synapse / network field — sparse animated nodes and connecting lines
   const canvas = document.getElementById('field');
   const ctx = canvas.getContext('2d');
   let w, h, nodes;
