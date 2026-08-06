@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intent — Decoding Intelligence</title>
+<style>
+  :root {
+    --bg: #05070d;
+    --bg2: #0a0f1c;
+    --line: #1c2b4a;
+    --cyan: #6ee7ff;
+    --violet: #b98bff;
+    --dim: #5c6a8a;
+    --text: #e8ecf7;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg) 70%);
+    color: var(--text);
+    font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  canvas#field {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.35;
+  }
+
+  article {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 90px 24px 120px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 5.5vw, 3.2rem);
+    line-height: 1.15;
+    margin: 0 0 40px;
+    letter-spacing: -0.01em;
+  }
+
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--text);
+    margin: 0 0 26px;
+  }
+
+  p.dim { color: var(--dim); }
+
+  .sig {
+    margin-top: 50px;
+    font-size: 13px;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+
+  .back {
+    display: inline-block;
+    margin-top: 64px;
+    font-size: 13px;
+    color: var(--dim);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .back:hover { color: var(--cyan); }
+
+  @media (prefers-color-scheme: light) {
+    html, body { background: radial-gradient(ellipse at 50% 0%, #eef2fb, #f7f9fd 70%); color: #10131f; }
+    :root { --dim: #5a6480; --line: #d5dcef; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="field"></canvas>
+
+<article>
+  <div class="eyebrow">computation &amp; cognition — article 1</div>
+
+  <h1>Why I'm <em>writing this.</em></h1>
+
+  <p>Every so often the same word gets used for a brain and for a machine, and nobody stops to ask why. We say a neural network "learns." We say it "pays attention." We say a person's memory is "corrupted," the same word we'd use for a bad file. Either that's a coincidence of language, or it's a clue that these two things — the wet kind of thinking and the silicon kind — are closer relatives than they look. I don't know which yet. That's the whole reason this exists.</p>
+
+  <p>Computation and cognition is the name for that question, dressed up as a field. On one side: how a machine takes information in, transforms it, and produces a decision. On the other: how a brain does something that looks a lot like the same thing, except nobody fully agrees on what "the same thing" even means here. Most people learn about one side or the other. Fewer people spend time in the gap between them, which is exactly where the interesting disagreements live.</p>
+
+  <p>I ended up caring about this less through theory and more through building. I've spent time writing code that has to make decisions — a camera that has to decide whether the thing in frame is a bird, a program that has to guess what someone means from a rough draft. Every time, I hit the same wall: the machine is doing something that resembles judgment, but it isn't judgment, and I couldn't articulate the difference cleanly. That gap between "resembles" and "is" turned out to be worth more of my attention than the code itself.</p>
+
+  <p>So this blog, <em>Decoding Intelligence</em>, is where I chase that gap in public. I'm going to read the papers, get things wrong, revise, and write it all down as it happens — not polished after the fact, not from a position of already knowing. Some posts will be closer to explainers, for anyone who wants a clear way into a confusing topic. Some will be closer to open questions I haven't resolved. Both are the point.</p>
+
+  <p class="dim">There's no syllabus for this and no finish line. I'll add posts as the thinking earns them, not on a schedule. Consider this the first entry in a conversation I plan on having with myself, in public, for a long time.</p>
+
+  <p class="sig">— Vedant</p>
+
+  <a class="back" href="/blogs/">← all posts</a>
+</article>
+
+<script>
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  let w, h, nodes;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const count = Math.max(24, Math.floor((w * h) / 45000));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: Math.random() * 1.6 + 0.6,
+    }));
+  }
+
+  function step() {
+    ctx.clearRect(0, 0, w, h);
+    for (const n of nodes) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const max = 140;
+        if (dist < max) {
+          ctx.strokeStyle = `rgba(110,231,255,${(1 - dist / max) * 0.15})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    for (const n of nodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(185,139,255,0.5)';
+      ctx.fill();
+    }
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  step();
+</script>
+
+</body>
+</html>
