@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — Vedant Datar</title>
+<style>
+  :root {
+    --bg: #05070d;
+    --bg2: #0a0f1c;
+    --line: #1c2b4a;
+    --cyan: #6ee7ff;
+    --violet: #b98bff;
+    --dim: #5c6a8a;
+    --text: #e8ecf7;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg) 70%);
+    color: var(--text);
+    font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  canvas#field {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 90px 24px 100px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    border: 1px solid rgba(110, 231, 255, 0.35);
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(110, 231, 255, 0.06);
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    line-height: 1.1;
+    margin: 0 0 18px;
+    letter-spacing: -0.01em;
+  }
+
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  p.sub {
+    max-width: 540px;
+    color: var(--dim);
+    font-size: 15px;
+    line-height: 1.75;
+    margin: 0 0 56px;
+  }
+
+  .entries {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .entry {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 24px;
+    background: rgba(10, 15, 28, 0.55);
+    backdrop-filter: blur(6px);
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  }
+
+  .entry:hover {
+    border-color: rgba(110, 231, 255, 0.45);
+    background: rgba(10, 15, 28, 0.8);
+    transform: translateY(-2px);
+  }
+
+  .entry-topic {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 10px;
+  }
+
+  .entry-title {
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .entry-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .entry-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dim);
+  }
+
+  .entry-status.live { color: #7dffb0; }
+  .entry-status.live::before { background: #7dffb0; }
+
+  .entry-status.dev { color: #ffd479; }
+  .entry-status.dev::before { background: #ffd479; }
+
+  .back {
+    display: inline-block;
+    margin-top: 56px;
+    font-size: 13px;
+    color: var(--dim);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .back:hover { color: var(--cyan); }
+
+  @media (prefers-color-scheme: light) {
+    html, body { background: radial-gradient(ellipse at 50% 0%, #eef2fb, #f7f9fd 70%); color: #10131f; }
+    :root { --dim: #5a6480; --line: #d5dcef; }
+    .entry { background: rgba(255,255,255,0.65); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="field"></canvas>
+
+<section class="wrap">
+  <div class="badge">the blog</div>
+
+  <h1>Decoding <em>Intelligence.</em></h1>
+
+  <p class="sub">
+    A running record of what I'm learning about computation, cognition, and
+    everywhere they overlap — written as I figure it out, not after.
+  </p>
+
+  <div class="entries">
+    <a class="entry" href="/blogs/computation-cognition/intent/">
+      <div class="entry-topic">computation &amp; cognition</div>
+      <div class="entry-title">Intent — why I'm writing this</div>
+      <div class="entry-status live">live</div>
+    </a>
+
+    <a class="entry" href="/blogs/blog-1/">
+      <div class="entry-topic">topic: tbd</div>
+      <div class="entry-title">Blog 1</div>
+      <div class="entry-status dev">in development</div>
+    </a>
+  </div>
+
+  <a class="back" href="/">← home</a>
+</section>
+
+<script>
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  let w, h, nodes;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const count = Math.max(24, Math.floor((w * h) / 45000));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: Math.random() * 1.6 + 0.6,
+    }));
+  }
+
+  function step() {
+    ctx.clearRect(0, 0, w, h);
+    for (const n of nodes) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const max = 140;
+        if (dist < max) {
+          ctx.strokeStyle = `rgba(110,231,255,${(1 - dist / max) * 0.15})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    for (const n of nodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(185,139,255,0.5)';
+      ctx.fill();
+    }
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  step();
+</script>
+
+</body>
+</html>
