@@ -181,6 +181,50 @@
     letter-spacing: 0.04em;
   }
 
+  .site-nav {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 24px 100px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    border-top: 1px solid var(--line);
+    padding-top: 48px;
+  }
+
+  .nav-title {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 18px;
+  }
+
+  .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nav-links a {
+    color: var(--dim);
+    text-decoration: none;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    transition: color 0.15s ease;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+
+  .nav-links a.primary { color: var(--text); }
+  .nav-links a.primary:hover { color: var(--cyan); }
+
+  @media (max-width: 480px) {
+    .site-nav { grid-template-columns: 1fr; gap: 32px; }
+  }
+
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
@@ -238,12 +282,31 @@
 
   <p>Right now that curiosity centers on computation and cognition: how machines process information, how brains do too, and where those two stories rhyme and where they don't. I'm building a blog, <a href="/blogs/"><em>Decoding Intelligence</em></a>, to learn this stuff in public — writing down what I'm learning as I learn it, mistakes and all. <a href="/blogs/computation-cognition/intent/">The first real post</a> goes deeper into what computation and cognition actually means, and why it's the thing I keep coming back to.</p>
 
-  <p>Alongside that, I build things — open source, all of it. Right now that's a camera that watches birds in my backyard and a tool for turning rough ideas into drafts, with more on the way. Each project will eventually get its own space here to show the real process — photos, what broke, what changed, what's next — not just a finished result.</p>
+  <p>Alongside that, I build things — <a href="/projects/">open source, all of it</a>. Right now that's <a href="/projects/bird-watcher/">Perch</a>, a camera that watches birds in my backyard, and <a href="/projects/ai-blog-generator/">Loom</a>, a tool for turning rough ideas into drafts, with more on the way. Each project will eventually get its own space here to show the real process — photos, what broke, what changed, what's next — not just a finished result.</p>
 
   <p class="dim">None of this has a finish line. The blog keeps going, the projects keep changing, and I'll keep adding both as I go.</p>
 
   <p class="sig">— Vedant</p>
 </section>
+
+<nav class="site-nav">
+  <div>
+    <div class="nav-title">blog</div>
+    <div class="nav-links">
+      <a class="primary" href="/blogs/">Decoding Intelligence</a>
+      <a href="/blogs/computation-cognition/intent/">Intent</a>
+      <a href="/blogs/blog-1/">Blog 1</a>
+    </div>
+  </div>
+  <div>
+    <div class="nav-title">projects</div>
+    <div class="nav-links">
+      <a class="primary" href="/projects/">All projects</a>
+      <a href="/projects/bird-watcher/">Perch</a>
+      <a href="/projects/ai-blog-generator/">Loom</a>
+    </div>
+  </div>
+</nav>
 
 <script>
   const canvas = document.getElementById('field');
