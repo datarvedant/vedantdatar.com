@@ -19,6 +19,8 @@
     --line: #1c2b4a;
     --cyan: #6ee7ff;
     --violet: #b98bff;
+    --cyan-rgb: 110, 231, 255;
+    --violet-rgb: 185, 139, 255;
     --dim: #5c6a8a;
     --text: #e8ecf7;
     --panel: rgba(10, 15, 28, 0.55);
@@ -59,10 +61,10 @@
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--cyan);
-    border: 1px solid rgba(110, 231, 255, 0.35);
+    border: 1px solid rgba(var(--cyan-rgb), 0.35);
     padding: 6px 16px;
     border-radius: 999px;
-    background: rgba(110, 231, 255, 0.06);
+    background: rgba(var(--cyan-rgb), 0.08);
     margin-bottom: 28px;
   }
 
@@ -113,7 +115,7 @@
   }
 
   .entry:hover {
-    border-color: rgba(110, 231, 255, 0.45);
+    border-color: rgba(var(--cyan-rgb), 0.5);
     background: var(--panel-hover);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
   }
@@ -189,23 +191,31 @@
 
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: #f7f9fd;
-      --bg2: #eef2fb;
-      --line: #d5dcef;
-      --dim: #5a6480;
-      --text: #10131f;
-      --panel: rgba(255, 255, 255, 0.65);
-      --panel-hover: rgba(255, 255, 255, 0.9);
+      --bg: #f4f6fb;
+      --bg2: #e9edf7;
+      --line: #ccd4e6;
+      --dim: #56607a;
+      --text: #12141c;
+      --cyan: #0e7490;
+      --violet: #7c3aed;
+      --cyan-rgb: 14, 116, 144;
+      --violet-rgb: 124, 58, 237;
+      --panel: rgba(255, 255, 255, 0.75);
+      --panel-hover: rgba(255, 255, 255, 0.95);
     }
   }
   :root[data-theme="light"] {
-    --bg: #f7f9fd;
-    --bg2: #eef2fb;
-    --line: #d5dcef;
-    --dim: #5a6480;
-    --text: #10131f;
-    --panel: rgba(255, 255, 255, 0.65);
-    --panel-hover: rgba(255, 255, 255, 0.9);
+    --bg: #f4f6fb;
+    --bg2: #e9edf7;
+    --line: #ccd4e6;
+    --dim: #56607a;
+    --text: #12141c;
+    --cyan: #0e7490;
+    --violet: #7c3aed;
+    --cyan-rgb: 14, 116, 144;
+    --violet-rgb: 124, 58, 237;
+    --panel: rgba(255, 255, 255, 0.75);
+    --panel-hover: rgba(255, 255, 255, 0.95);
   }
 </style>
 </head>
@@ -243,25 +253,27 @@
 </section>
 
 <script>
-  (function () {
-    const root = document.documentElement;
-    const btn = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  let themeMode = root.getAttribute('data-theme') ||
+    (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
-    function currentTheme() {
-      return root.getAttribute('data-theme') ||
-        (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  function paintThemeIcon() {
+    themeBtn.textContent = themeMode === 'light' ? '☀' : '☾';
+  }
+  themeBtn.addEventListener('click', () => {
+    themeMode = themeMode === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', themeMode);
+    try { localStorage.setItem('theme', themeMode); } catch (e) {}
+    paintThemeIcon();
+  });
+  paintThemeIcon();
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    if (!root.hasAttribute('data-theme')) {
+      themeMode = e.matches ? 'light' : 'dark';
+      paintThemeIcon();
     }
-    function paintIcon() {
-      btn.textContent = currentTheme() === 'light' ? '☀' : '☾';
-    }
-    btn.addEventListener('click', () => {
-      const next = currentTheme() === 'light' ? 'dark' : 'light';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) {}
-      paintIcon();
-    });
-    paintIcon();
-  })();
+  });
 
   document.querySelectorAll('.entry').forEach((card) => {
     card.addEventListener('mousemove', (e) => {
@@ -317,7 +329,9 @@
         const dist = Math.sqrt(dx * dx + dy * dy);
         const max = 140;
         if (dist < max) {
-          ctx.strokeStyle = `rgba(110,231,255,${(1 - dist / max) * 0.15})`;
+          ctx.strokeStyle = themeMode === 'light'
+            ? `rgba(14,116,144,${(1 - dist / max) * 0.22})`
+            : `rgba(110,231,255,${(1 - dist / max) * 0.15})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -329,7 +343,7 @@
     for (const n of nodes) {
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(185,139,255,0.5)';
+      ctx.fillStyle = themeMode === 'light' ? 'rgba(124,58,237,0.55)' : 'rgba(185,139,255,0.5)';
       ctx.fill();
     }
     requestAnimationFrame(step);
