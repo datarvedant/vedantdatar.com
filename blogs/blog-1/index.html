@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Blog 1 — Vedant Datar</title>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
 <style>
   :root {
     --bg: #05070d;
@@ -13,6 +21,8 @@
     --violet: #b98bff;
     --dim: #5c6a8a;
     --text: #e8ecf7;
+    --panel: rgba(10, 15, 28, 0.7);
+    --panel-hover: rgba(10, 15, 28, 0.85);
   }
 
   * { box-sizing: border-box; }
@@ -89,7 +99,7 @@
 
   .console {
     width: min(560px, 90vw);
-    background: rgba(10, 15, 28, 0.7);
+    background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 18px 20px;
@@ -153,16 +163,56 @@
     50%, 100% { opacity: 0; }
   }
 
+  .theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Symbol", sans-serif;
+    transition: transform 0.25s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .theme-toggle:hover { border-color: var(--cyan); transform: scale(1.08) rotate(15deg); }
+  .theme-toggle:active { transform: scale(0.92); }
+
   @media (prefers-color-scheme: light) {
-    html, body { background: radial-gradient(ellipse at 50% 0%, #eef2fb, #f7f9fd 70%); color: #10131f; }
-    :root { --dim: #5a6480; --line: #d5dcef; }
-    .console { background: rgba(255,255,255,0.65); }
+    :root:not([data-theme="dark"]) {
+      --bg: #f7f9fd;
+      --bg2: #eef2fb;
+      --line: #d5dcef;
+      --dim: #5a6480;
+      --text: #10131f;
+      --panel: rgba(255, 255, 255, 0.7);
+      --panel-hover: rgba(255, 255, 255, 0.92);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f7f9fd;
+    --bg2: #eef2fb;
+    --line: #d5dcef;
+    --dim: #5a6480;
+    --text: #10131f;
+    --panel: rgba(255, 255, 255, 0.7);
+    --panel-hover: rgba(255, 255, 255, 0.92);
   }
 </style>
 </head>
 <body>
 
 <canvas id="field"></canvas>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">☾</button>
 
 <section class="hero">
   <div class="badge">topic: tbd</div>
@@ -187,9 +237,33 @@
 </section>
 
 <script>
+  (function () {
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+
+    function currentTheme() {
+      return root.getAttribute('data-theme') ||
+        (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    }
+    function paintIcon() {
+      btn.textContent = currentTheme() === 'light' ? '☀' : '☾';
+    }
+    btn.addEventListener('click', () => {
+      const next = currentTheme() === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      paintIcon();
+    });
+    paintIcon();
+  })();
+
   const canvas = document.getElementById('field');
   const ctx = canvas.getContext('2d');
   let w, h, nodes;
+  const mouse = { x: -9999, y: -9999 };
+
+  window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
 
   function resize() {
     w = canvas.width = window.innerWidth;
@@ -210,6 +284,15 @@
       n.x += n.vx; n.y += n.vy;
       if (n.x < 0 || n.x > w) n.vx *= -1;
       if (n.y < 0 || n.y > h) n.vy *= -1;
+      const dxm = n.x - mouse.x, dym = n.y - mouse.y;
+      const distm = Math.sqrt(dxm * dxm + dym * dym);
+      const influence = 130;
+      if (distm < influence) {
+        const force = (1 - distm / influence) * 0.8;
+        const inv = 1 / (distm || 1);
+        n.x += dxm * inv * force;
+        n.y += dym * inv * force;
+      }
     }
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
